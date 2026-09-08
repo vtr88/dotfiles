@@ -20,8 +20,8 @@ Arquivos
   publicas de mail, feeds e IRC. Credenciais e listas privadas ficam fora.
 - `.config/keynav`: configuracao XDG do keynav.
 - `.config/mpv`: atalhos do MPV.
-- `.config/firefox-gruvwood`: tema de interface do Firefox, instalado no perfil
-  ativo sem versionar dados pessoais do navegador.
+- `.config/firefox-gruvwood`: tema e preferencias enxutas do Firefox, instalados
+  no perfil ativo sem versionar dados pessoais do navegador.
 - `.config/aseprite`: tema, atalhos, layouts, pinceis, paleta e scripts pessoais.
 - `.config/Renoise`: tema Gruvwood e aplicador das preferencias de janela.
 - `.themes/Gruvbox`, `.gtkrc-2.0` e `.config/gtk-3.0`: tema GTK.
@@ -56,10 +56,13 @@ Os backups ficam em:
 
     ~/.dotfiles-backup/<timestamp>/
 
-No Firefox, o script descobre o perfil ativo, instala `userChrome.css` e
-`userContent.css` e habilita o carregamento desses arquivos. Feche e abra o
-navegador por completo para aplicar o tema. No Aseprite, o tema Gruvwood e
-selecionado quando ja existe um `aseprite.ini`.
+No Firefox, o script descobre o perfil ativo, instala `userChrome.css`,
+`userContent.css` e um `user.js` pequeno. Ele aplica o tema Gruvwood, restaura
+a sessao sob demanda, permite descarregar abas sob pressao de memoria e desliga
+telemetria e superficies promocionais. Cookies, historico, DRM, WebGL e
+aceleracao de hardware permanecem intactos. Feche e abra o navegador por
+completo para aplicar as mudancas. No Aseprite, o tema Gruvwood e selecionado
+quando ja existe um `aseprite.ini`.
 
 Aplicativos externos
 --------------------
@@ -81,8 +84,10 @@ Atalhos principais
 ------------------
 - `Alt+'`: abre o dmenu.
 - `Alt+1..6`: vai para o aplicativo se estiver aberto; caso contrario, abre.
+- `Alt+2`: foca o Firefox na tag 2 ou inicia o navegador.
 - `Super+1..6`: muda diretamente de tag.
 - `Super+Shift+1..6`: move a janela atual para outra tag.
+- `Ctrl+B` no NeoMutt: escolhe uma URL e a abre em uma nova aba do Firefox.
 
 Sessao X
 --------
