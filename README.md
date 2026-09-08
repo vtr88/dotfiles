@@ -64,6 +64,9 @@ aceleracao de hardware permanecem intactos. Feche e abra o navegador por
 completo para aplicar as mudancas. No Aseprite, o tema Gruvwood e selecionado
 quando ja existe um `aseprite.ini`.
 
+Links comuns do Newsboat abrem em uma nova aba do Firefox. URLs do YouTube
+continuam indo para o MPV, e o tratamento de audio do Patreon permanece local.
+
 Aplicativos externos
 --------------------
 `chatgpt`, `spotify-client` e `aseprite` sao instalados apenas quando o
