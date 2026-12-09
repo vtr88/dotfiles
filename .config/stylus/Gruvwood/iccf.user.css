@@ -1,0 +1,211 @@
+/* ==UserStyle==
+@name           Gruvwood — ICCF
+@namespace      https://github.com/vtr88/dotfiles
+@version        1.0.0
+@description    Madeira, oliva e laranja para o servidor do ICCF.
+@author         vtr88
+@homepageURL    https://github.com/vtr88/dotfiles
+==/UserStyle== */
+
+@-moz-document domain("iccf.com") {
+	:root {
+		color-scheme: dark;
+		--gw-dark: #241f1a;
+		--gw-page: #2e2821;
+		--gw-panel: #3a3328;
+		--gw-raised: #453c30;
+		--gw-border: #756653;
+		--gw-text: #ebdbb2;
+		--gw-muted: #d5c4a1;
+		--gw-orange: #ff9f3f;
+		--gw-olive: #bdca58;
+		--gw-red: #ff9c80;
+		background-color: var(--gw-page) !important;
+	}
+
+	body,
+	body.masterbody {
+		background: var(--gw-page) !important;
+		color: var(--gw-text) !important;
+	}
+
+	#mastercontent,
+	#mastermenu,
+	#masterlogin,
+	.masterrightcontent {
+		background-color: var(--gw-panel) !important;
+	}
+
+	#masterlogintitle,
+	.masterrighttitle {
+		background-color: var(--gw-raised) !important;
+		color: var(--gw-text) !important;
+	}
+
+	a:any-link {
+		color: var(--gw-orange) !important;
+	}
+
+	a:any-link:hover {
+		color: #ffd27a !important;
+	}
+
+	h3,
+	#mastermenu li > span {
+		color: var(--gw-olive) !important;
+	}
+
+	#mastermenu li {
+		background-image: none !important;
+		border-bottom: 1px solid #53483a;
+	}
+
+	#mastermenu li > :is(a, span) {
+		background-color: transparent !important;
+	}
+
+	#mastermenu li > a {
+		color: var(--gw-text) !important;
+	}
+
+	#mastermenu li > a:hover,
+	#mastermenu .mastercurrent > a {
+		background-color: var(--gw-raised) !important;
+		color: var(--gw-orange) !important;
+	}
+
+	hr {
+		background: var(--gw-border) !important;
+	}
+
+	:where(input:not([type]), input[type="text"], input[type="email"],
+		input[type="password"], input[type="search"], input[type="number"], select, textarea) {
+		background-color: var(--gw-dark) !important;
+		border: 1px solid var(--gw-border) !important;
+		color: var(--gw-text) !important;
+	}
+
+	::placeholder {
+		color: var(--gw-muted) !important;
+	}
+
+	option {
+		background-color: var(--gw-dark) !important;
+		color: var(--gw-text) !important;
+	}
+
+	input:is([type="checkbox"], [type="radio"]) {
+		accent-color: var(--gw-olive);
+	}
+
+	:is(input[type="submit"], input[type="button"], input[type="reset"], button,
+		a.button, a.smallbutton) {
+		background-color: var(--gw-raised) !important;
+		color: var(--gw-text) !important;
+		box-shadow: inset 0 0 0 1px var(--gw-border);
+	}
+
+	:is(input[type="submit"], input[type="button"], input[type="reset"], button,
+		a.button, a.smallbutton):hover {
+		background-color: #53483a !important;
+		color: #ffd27a !important;
+	}
+
+	:is(input, button, select, option):disabled,
+	:is(input, a).aspNetDisabled {
+		opacity: 0.62;
+		cursor: default;
+	}
+
+	:is(.paddedgrid, .ct) tr:nth-child(even) {
+		background-color: #342e25 !important;
+	}
+
+	:is(.paddedgrid, .ct) tr:nth-child(odd) {
+		background-color: var(--gw-panel) !important;
+	}
+
+	:is(.paddedgrid, .ct) :is(th, td) {
+		border-color: var(--gw-border) !important;
+	}
+
+	:is(.paddedgrid, .ct) th {
+		background-color: var(--gw-raised) !important;
+		color: var(--gw-olive) !important;
+	}
+
+	.paddedgrid th a:any-link {
+		color: var(--gw-olive) !important;
+	}
+
+	.ct td.bx,
+	.ct td.bx a,
+	.errormessage,
+	#mastercontent [style*="color:#882B21" i],
+	#masterlogin [style*="color:Red" i] {
+		color: var(--gw-red) !important;
+	}
+
+	/* A cor do lance atual é aplicada inline pelo replay do ICCF. */
+	[id$="MovesPanel"] a[style*="background-color"] {
+		background-color: #504620 !important;
+		color: #ffd27a !important;
+	}
+
+	.modalPopup,
+	.ui-widget-content {
+		background: var(--gw-panel) !important;
+		border-color: var(--gw-border) !important;
+		color: var(--gw-text) !important;
+	}
+
+	.modalBackground {
+		background-color: var(--gw-dark) !important;
+	}
+
+	.ui-widget-header,
+	.ui-state-default {
+		background: var(--gw-raised) !important;
+		border-color: var(--gw-border) !important;
+		color: var(--gw-text) !important;
+	}
+
+	.ui-state-hover,
+	.ui-state-focus,
+	.ui-state-active,
+	.ui-state-highlight {
+		background: #53483a !important;
+		border-color: var(--gw-border) !important;
+		color: #ffd27a !important;
+	}
+
+	.ok,
+	.conditional {
+		background-color: #3e4428 !important;
+		color: var(--gw-olive) !important;
+	}
+
+	.warning,
+	.conditional-pcs,
+	.promote_dialog {
+		background-color: #504620 !important;
+		color: #ffd27a !important;
+	}
+
+	.notok,
+	.not_valid,
+	.ui-state-error {
+		background: #542e27 !important;
+		color: #ffccba !important;
+	}
+
+	::selection {
+		background-color: var(--gw-border);
+		color: #fbf1c7;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--gw-orange) !important;
+		outline-offset: 2px;
+	}
+}
