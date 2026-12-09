@@ -1,13 +1,9 @@
--- ============================================================================
 -- Neovim pessoal
--- ============================================================================
--- Tudo fica neste arquivo de propósito: é mais fácil abrir, ler e ajustar sem
--- pular entre módulos pequenos demais.
+-- Opções, plugins e atalhos gerais aqui; LÖVE e o layout do Pathos em lua/pathos.lua.
 
 vim.g.mapleader = ","
 vim.g.maplocalleader = ","
 
-local root = vim.fn.getcwd()
 local lazy_path = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
 -- Instala o lazy.nvim automaticamente se ele ainda não existir.
@@ -24,53 +20,27 @@ end
 
 vim.opt.rtp:prepend(lazy_path)
 
--- ============================================================================
 -- Opções básicas
--- ============================================================================
 
 local opt = vim.opt
 
-local boolean_options = {
-    "number",
-    "relativenumber",
-    "wildmenu",
-    "expandtab",
-    "smartindent",
-    "autoindent",
-    "showmatch",
-    "incsearch",
-    "hlsearch",
-    "ignorecase",
-    "smartcase",
-    "autoread",
-    "cursorline",
-    "wrap",
-    "linebreak",
-    "termguicolors",
-}
-
-for _, name in ipairs(boolean_options) do
-    opt[name] = true
-end
-
-local value_options = {
-    tabstop = 4,
-    shiftwidth = 4,
-    background = "dark",
-    clipboard = "unnamedplus",
-    colorcolumn = "100",
-    signcolumn = "yes",
-    updatetime = 250,
-    makeprg = "luac -p main.lua global.lua conf.lua src/state/*.lua src/entity/*.lua src/data/*.lua src/lib/*.lua src/lib/sti/*.lua",
-    errorformat = "luac: %f:%l: %m",
-}
-
-for name, value in pairs(value_options) do
-    opt[name] = value
-end
-
-opt.compatible = false
-opt.swapfile = true
+opt.number = true
+opt.relativenumber = true
+opt.expandtab = true
+opt.smartindent = true
+opt.tabstop = 4
+opt.shiftwidth = 4
+opt.showmatch = true
+opt.ignorecase = true
+opt.smartcase = true
+opt.cursorline = true
+opt.linebreak = true
+opt.colorcolumn = "100"
+opt.signcolumn = "yes"
+opt.background = "dark"
+opt.termguicolors = true
+opt.clipboard = "unnamedplus"
+opt.updatetime = 250
 opt.undofile = true
 opt.path:append("**")
 
@@ -78,7 +48,7 @@ vim.cmd("syntax enable")
 vim.cmd("filetype plugin indent on")
 
 -- Ao iniciar com `nvim .`, usa o diretorio como raiz do projeto sem abrir
--- automaticamente nem o netrw nem o Neo-tree. A arvore continua no F2.
+-- netrw. O Neo-tree abre automaticamente apenas no Pathos.
 vim.api.nvim_create_autocmd("VimEnter", {
     callback = function(args)
         if vim.fn.argc() ~= 1 then
@@ -100,9 +70,9 @@ vim.api.nvim_create_autocmd("VimEnter", {
     end,
 })
 
--- ============================================================================
+local pathos = require("pathos")
+
 -- Helpers pequenos
--- ============================================================================
 
 local function map(mode, lhs, rhs, desc, opts)
     opts = opts or {}
@@ -115,38 +85,20 @@ local function notify(message, level)
     vim.notify(message, level or vim.log.levels.WARN)
 end
 
-local function has_file(...)
-    for _, path in ipairs({ ... }) do
-        if vim.uv.fs_stat(root .. "/" .. path) then
-            return true
-        end
-    end
-
-    return false
-end
-
-local function open_terminal(cmd, title)
-    vim.cmd("botright 12split")
-    vim.cmd("terminal " .. cmd)
-
-    local bufnr = vim.api.nvim_get_current_buf()
-    vim.api.nvim_buf_set_name(bufnr, title .. " " .. bufnr)
-    vim.cmd("startinsert")
-end
-
--- ============================================================================
 -- Runners de projeto
--- ============================================================================
 
-local hugo_preview = {}
+local hugo_job
+local hugo_markers = { "hugo.yaml", "hugo.yml", "hugo.toml", "hugo.json", "config.toml" }
 
 local function run_hugo_preview()
+    local root = pathos.project_root(hugo_markers)
+    if not root then return notify("Projeto Hugo não encontrado") end
     if vim.fn.executable("hugo") ~= 1 then
         notify("hugo não encontrado no PATH", vim.log.levels.ERROR)
         return
     end
 
-    if hugo_preview.job and vim.fn.jobwait({ hugo_preview.job }, 0)[1] == -1 then
+    if hugo_job and vim.fn.jobwait({ hugo_job }, 0)[1] == -1 then
         notify("Preview já está rodando em http://127.0.0.1:1313", vim.log.levels.INFO)
         return
     end
@@ -155,12 +107,12 @@ local function run_hugo_preview()
 
     vim.cmd("botright 12split")
 
-    hugo_preview.buf = vim.api.nvim_create_buf(false, true)
-    vim.api.nvim_win_set_buf(0, hugo_preview.buf)
-    vim.bo[hugo_preview.buf].bufhidden = "hide"
-    vim.bo[hugo_preview.buf].filetype = "terminal"
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_win_set_buf(0, buf)
+    vim.bo[buf].bufhidden = "hide"
+    vim.bo[buf].filetype = "terminal"
 
-    hugo_preview.job = vim.fn.termopen({
+    hugo_job = vim.fn.jobstart({
         "hugo",
         "server",
         "--bind",
@@ -170,39 +122,23 @@ local function run_hugo_preview()
         "--buildDrafts",
         "--disableFastRender",
         "--navigateToChanged",
-    })
+    }, { term = true, cwd = root })
 
     vim.api.nvim_set_current_win(current_win)
     notify("Preview rodando em http://127.0.0.1:1313", vim.log.levels.INFO)
 end
 
-local function run_game()
-    open_terminal("love .", "LOVE run")
-end
-
-local function run_game_debug_fallback()
-    open_terminal("love . debug", "LOVE debug")
-end
-
 local function run_project()
-    if has_file("hugo.yaml", "hugo.yml", "config.toml") then
+    if pathos.project_root(hugo_markers) then
         run_hugo_preview()
-    elseif has_file("main.lua", "conf.lua") then
-        run_game()
+    elseif pathos.love_root() then
+        pathos.run()
     else
-        notify("Nenhum runner conhecido para este projeto", vim.log.levels.WARN)
+        notify("Nenhum runner conhecido para este projeto")
     end
 end
 
-local function parse_lua()
-    vim.cmd("write")
-    vim.cmd("make")
-    vim.cmd("copen")
-end
-
--- ============================================================================
 -- Diff do arquivo atual contra o commit anterior
--- ============================================================================
 
 local last_diff_source
 local last_diff_cursor
@@ -239,20 +175,6 @@ local function has_revision(repo_root, revision)
     end
 
     return true
-end
-
-local function relative_path(repo_root, path)
-    local prefix = repo_root
-
-    if prefix:sub(-1) ~= "/" then
-        prefix = prefix .. "/"
-    end
-
-    if path:sub(1, #prefix) == prefix then
-        return path:sub(#prefix + 1)
-    end
-
-    return path
 end
 
 local function close_diffview_file_panel()
@@ -308,7 +230,7 @@ local function diff_current_file_with_previous_commit(depth)
         return
     end
 
-    local file = relative_path(repo_root, path)
+    local file = vim.fs.relpath(repo_root, path) or path
     local command = string.format(
         "DiffviewOpen -C%s %s..HEAD -- %s",
         vim.fn.fnameescape(repo_root),
@@ -328,9 +250,7 @@ local function close_diffview_and_restore_file()
     vim.schedule(restore_last_diff_source)
 end
 
--- ============================================================================
 -- Plugins
--- ============================================================================
 
 require("lazy").setup({
     "koryschneider/vim-trim",
@@ -504,33 +424,29 @@ require("lazy").setup({
         dependencies = { "LuaCATS/love2d" },
         config = function()
             vim.lsp.config("lua_ls", {
-                cmd = { "lua-language-server" },
-                capabilities = vim.lsp.protocol.make_client_capabilities(),
-                root_markers = { ".git", "main.lua" },
-                settings = {
-                    Lua = {
-                        runtime = {
-                            version = "LuaJIT",
-                            path = {
-                                "?.lua",
-                                "?/init.lua",
-                                "src/?.lua",
-                                "src/?/init.lua",
-                            },
-                        },
-                        diagnostics = {
-                            globals = { "love", "arg" },
-                        },
-                        workspace = {
-                            checkThirdParty = false,
-                            library = {
-                                vim.env.VIMRUNTIME,
-                                vim.fn.stdpath("data") .. "/lazy/love2d/library",
-                            },
-                        },
-                        telemetry = { enable = false },
-                    },
-                },
+                root_markers = { { ".luarc.json", ".luarc.jsonc" }, "conf.lua", { "lazy-lock.json", ".git" } },
+                settings = { Lua = { telemetry = { enable = false }, runtime = { version = "Lua 5.1" } } },
+                before_init = function(_, config)
+                    local root = config.root_dir
+                    if not root or vim.uv.fs_stat(root .. "/.luarc.json")
+                        or vim.uv.fs_stat(root .. "/.luarc.jsonc") then return end
+                    local options
+                    if vim.uv.fs_stat(root .. "/conf.lua") and vim.uv.fs_stat(root .. "/main.lua") then
+                        options = {
+                            runtime = { version = "LuaJIT", path = { "?.lua", "?/init.lua", "src/?.lua", "src/?/init.lua" } },
+                            diagnostics = { globals = { "love", "arg" } },
+                            workspace = { library = { vim.fn.stdpath("data") .. "/lazy/love2d/library" } },
+                        }
+                    elseif root == vim.fn.stdpath("config") then
+                        options = {
+                            runtime = { version = "LuaJIT" },
+                            workspace = { library = { vim.env.VIMRUNTIME } },
+                        }
+                    else
+                        return
+                    end
+                    config.settings.Lua = vim.tbl_deep_extend("force", config.settings.Lua, options)
+                end,
             })
 
             -- C/C++: usa clangd para diagnostics, hover, go-to-definition e
@@ -542,8 +458,10 @@ require("lazy").setup({
                 root_markers = { "compile_commands.json", "compile_flags.txt", "Makefile", ".git" },
             })
 
-            vim.lsp.enable("lua_ls")
-            vim.lsp.enable("clangd")
+            -- No primeiro arquivo os ftplugins precisam estar no runtimepath.
+            vim.schedule(function()
+                vim.lsp.enable({ "lua_ls", "clangd" })
+            end)
 
             map("n", "gd", vim.lsp.buf.definition, "Go to definition")
             map("n", "gr", vim.lsp.buf.references, "References")
@@ -560,196 +478,19 @@ require("lazy").setup({
             "rcarriga/nvim-dap-ui",
             "nvim-neotest/nvim-nio",
         },
-        config = function()
-            local dap = require("dap")
-            local dapui = require("dapui")
-
-            dapui.setup({
-                layouts = {
-                    {
-                        position = "left",
-                        size = 48,
-                        elements = {
-                            { id = "repl", size = 1.0 },
-                        },
-                    },
-                },
-                controls = { enabled = false },
-            })
-
-            local function repl_win()
-                for _, win in ipairs(vim.api.nvim_list_wins()) do
-                    local buf = vim.api.nvim_win_get_buf(win)
-                    local name = vim.api.nvim_buf_get_name(buf)
-
-                    if vim.bo[buf].filetype == "dap-repl" or name:match("DAP REPL") then
-                        return win
-                    end
-                end
-            end
-
-            local function focus_repl()
-                dapui.open()
-
-                local win = repl_win()
-                if win then
-                    vim.api.nvim_set_current_win(win)
-                    vim.cmd("startinsert")
-                end
-            end
-
-            local function close_debug()
-                dapui.close()
-
-                local win = repl_win()
-                if win then
-                    pcall(vim.api.nvim_win_close, win, true)
-                end
-            end
-
-            local function delete_debug_buffers()
-                pcall(dap.repl.close)
-
-                for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-                    local name = vim.api.nvim_buf_get_name(buf)
-
-                    if name:match("%[dap%-repl") or vim.bo[buf].filetype == "dap-repl" then
-                        pcall(vim.api.nvim_buf_delete, buf, { force = true })
-                    end
-                end
-            end
-
-            local adapter_path
-            local extension_path
-            local adapter_candidates = {
-                vim.fn.expand("~/.config/.vscode-insiders/extensions/tomblind.local-lua-debugger-vscode-0.3.3"),
-                vim.fn.expand("~/.vscode/extensions/tomblind.local-lua-debugger-vscode-0.3.3"),
-                vim.fn.expand("~/.config/Code/User/globalStorage/tomblind.local-lua-debugger-vscode"),
-            }
-
-            for _, dir in ipairs(adapter_candidates) do
-                local path = dir .. "/extension/debugAdapter.js"
-                if vim.uv.fs_stat(path) then
-                    adapter_path = path
-                    extension_path = dir
-                    break
-                end
-            end
-
-            if adapter_path then
-                dap.adapters["lua-local"] = {
-                    type = "executable",
-                    command = "node",
-                    args = { adapter_path },
-                }
-
-                dap.configurations.lua = {
-                    {
-                        name = "Debug LOVE",
-                        type = "lua-local",
-                        request = "launch",
-                        extensionPath = extension_path,
-                        cwd = root,
-                        program = { command = "love" },
-                        args = { ".", "debug" },
-                        scriptRoots = { root },
-                        scriptFiles = { root .. "/**/*.lua" },
-                        stopOnEntry = false,
-                    },
-                }
-            end
-
-            dap.listeners.after.event_initialized["dapui_config"] = dapui.open
-            dap.listeners.before.event_terminated["dapui_config"] = close_debug
-            dap.listeners.before.event_exited["dapui_config"] = close_debug
-
-            map("n", "<F4>", function()
-                dap.terminate()
-                close_debug()
-                delete_debug_buffers()
-            end, "Terminate debug session")
-
-            map("n", "<F6>", function()
-                if adapter_path then
-                    dap.terminate()
-                    close_debug()
-                    delete_debug_buffers()
-                    dap.run(dap.configurations.lua[1])
-                else
-                    run_game_debug_fallback()
-                end
-            end, "Debug LOVE")
-
-            local debug_maps = {
-                ["<F8>"] = focus_repl,
-                ["<F9>"] = dap.toggle_breakpoint,
-                ["<F10>"] = dap.step_over,
-                ["<F11>"] = dap.step_into,
-                ["<F12>"] = dap.step_out,
-                ["<leader>dc"] = dap.continue,
-                ["<leader>dr"] = focus_repl,
-                ["<leader>du"] = dapui.toggle,
-            }
-
-            for lhs, rhs in pairs(debug_maps) do
-                map("n", lhs, rhs, "Debug")
-            end
-        end,
+        config = pathos.setup_debug,
     },
 })
 
--- ============================================================================
 -- Atalhos globais
--- ============================================================================
 
 local function show_personal_help()
-    local lines = {
-        "MEUS ATALHOS",
-        "",
-        "Arquivos e busca",
-        "  ,f        buscar arquivo",
-        "  ,g        buscar texto",
-        "  ,b        listar buffers",
-        "  Alt-d     fechar buffer selecionado no ,b",
-        "  ,k        listar todos os atalhos do Vim/Telescope",
-        "",
-        "Projeto",
-        "  F5        rodar projeto",
-        "  ,r        rodar projeto",
-        "  ,p        validar Lua com make/quickfix",
-        "",
-        "Git / Diffview",
-        "  ,v        diff do arquivo atual contra HEAD~1",
-        "  ,2v       diff do arquivo atual contra HEAD~2",
-        "  ,3v       diff do arquivo atual contra HEAD~3",
-        "  ,c        fechar Diffview e voltar ao arquivo original",
-        "  :DiffHeadFile N    mesmo diff, usando N commits atras",
-        "",
-        "LSP",
-        "  gd        ir para definicao",
-        "  gr        referencias",
-        "  K         hover/documentacao",
-        "  ,rn       renomear simbolo",
-        "  ,ca       code action",
-        "  ,q        lista de diagnosticos",
-        "",
-        "Debug",
-        "  F4        terminar debug",
-        "  F6        debug LOVE",
-        "  F8        focar REPL",
-        "  F9        toggle breakpoint",
-        "  F10/F11/F12 step over/into/out",
-        "  ,dc       continuar",
-        "  ,dr       focar REPL",
-        "  ,du       alternar DAP UI",
-        "",
-        "Janelas e limpeza",
-        "  F2        abrir/fechar arvore de arquivos",
-        "  ,h        limpar highlight de busca",
-        "  ,x        fechar quickfix/location list",
-        "",
-        "Fechar esta ajuda: q ou Esc",
-    }
+    local help_path = vim.fn.stdpath("config") .. "/pathos.atalhos"
+    if vim.fn.filereadable(help_path) ~= 1 then
+        notify("Ajuda de atalhos não encontrada: " .. help_path, vim.log.levels.ERROR)
+        return
+    end
+    local lines = vim.fn.readfile(help_path)
 
     local width = 64
     local height = math.min(#lines, math.max(12, vim.o.lines - 6))
@@ -787,34 +528,36 @@ local function show_personal_help()
     map("n", "<Esc>", close_help, "Fechar ajuda", { buffer = buf, nowait = true })
 end
 
-map("n", "<F2>", ":Neotree toggle<CR>", "Toggle file tree")
+map("n", "<F2>", pathos.toggle_tree, "Abrir/fechar árvore de arquivos")
 map("n", "<F5>", run_project, "Run project")
 map("n", "<leader>?", show_personal_help, "Mostrar meus atalhos")
 map("n", "<leader>r", run_project, "Run project")
-map("n", "<leader>c", close_diffview_and_restore_file, "Close Diffview and restore file", { nowait = true })
-map("n", "<leader>d", run_game_debug_fallback, "Run LOVE debug fallback")
+map("n", "<leader>c", close_diffview_and_restore_file, "Close Diffview and restore file")
+map("n", "<leader>d", function() pathos.run(true) end, "Run LOVE debug fallback")
 map("n", "<leader>v", diff_current_file_with_previous_commit, "Diff file against previous commit")
-for depth = 2, 99 do
-    map("n", "<leader>" .. depth .. "v", function()
-        diff_current_file_with_previous_commit(depth)
-    end, "Diff file against " .. depth .. " previous commits")
+map("n", "<leader>Hv", function()
+    last_diff_source = current_file()
+    last_diff_cursor = vim.api.nvim_win_get_cursor(0)
+    vim.cmd("DiffviewOpen HEAD")
+end, "Diff working tree against HEAD")
+-- Aceita ,2v e ,23v usando a mesma contagem nativa de 2,v e 23,v.
+for digit = 0, 9 do
+    map("n", "<leader>" .. digit, digit .. "<leader>", "Contagem para diff", { remap = true })
 end
-map("n", "<leader>p", parse_lua, "Parse Lua files")
+map("n", "<leader>p", pathos.parse, "Parse Lua files")
 map("n", "<leader>h", ":nohlsearch<CR>", "Clear search highlight")
 map("n", "<leader>x", function()
     pcall(vim.cmd, "cclose")
     pcall(vim.cmd, "lclose")
 end, "Fechar quickfix/location list")
 
--- ============================================================================
 -- Comandos manuais
--- ============================================================================
 
 local commands = {
     HugoPreview = run_hugo_preview,
-    LoveDebug = run_game_debug_fallback,
-    LoveRun = run_game,
-    LuaParse = parse_lua,
+    LoveDebug = function() pathos.run(true) end,
+    LoveRun = function() pathos.run() end,
+    LuaParse = pathos.parse,
     ProjectRun = run_project,
 }
 

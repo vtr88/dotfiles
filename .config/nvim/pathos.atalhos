@@ -1,0 +1,65 @@
+MEUS ATALHOS
+
+Arquivos e busca
+  ,f        buscar arquivo
+  ,g        buscar texto no projeto
+  ,b        listar buffers abertos
+  Alt-d     fechar buffer selecionado no ,b
+  ,k        listar todos os atalhos do Vim/Telescope
+
+Projeto
+  F5 / ,r   rodar projeto: LÖVE (salva e valida) ou Hugo
+  ,p        validar Lua (projeto LÖVE ou arquivo atual); erros no quickfix
+
+Git / Diffview
+  ,Hv       diff das mudanças locais contra HEAD
+  ,v        diff do arquivo atual contra HEAD~1
+  ,2v       diff contra HEAD~2 (também aceita 2,v)
+  ,23v      diff contra HEAD~23 (também aceita 23,v)
+  ,c        fechar Diffview e voltar ao arquivo original
+  :DiffHeadFile N    mesmo diff, usando N commits atrás
+
+LSP
+  gd        ir para definição
+  gr        ver referências
+  K         documentação do símbolo
+  ,rn       renomear símbolo
+  ,ca       code action
+  ,q        lista de diagnósticos
+
+Debug
+  F4        encerrar debug e fechar janelas DAP
+  F6        salvar, validar e iniciar debug do LÖVE
+  ,d        salvar, validar e rodar debug alternativo sem DAP
+  F8 / ,dr  abrir/focar REPL do debug
+  F9        criar/remover breakpoint
+  F10       step over
+  F11       step into
+  F12       step out
+  ,dc       continuar execução
+  ,du       abrir/fechar UI do debug
+
+Janelas e navegação
+  F2        abrir/fechar árvore de arquivos
+  Ctrl-w w  trocar janela
+  Ctrl-w h/j/k/l    mover entre janelas
+  Ctrl-o    voltar depois de gd
+  Ctrl-i    avançar de novo
+  :q        fechar janela atual
+  :bd       remover buffer da lista
+  :enew     buffer vazio sem fechar a janela
+  :qa       sair do Neovim
+  :wqa      salvar todos os arquivos e sair
+
+Limpeza e ajuda
+  ,h        limpar destaque de busca
+  ,x        fechar quickfix/location list
+  ,?        abrir esta ajuda (leader é vírgula)
+
+No Pathos, a árvore abre automaticamente. F2 permite fechá-la.
+Enter na árvore abre e foca o arquivo, mantendo a árvore aberta.
+:q na última edição deixa uma janela vazia ao lado da árvore.
+Com a árvore fechada, :q sai quando resta só uma janela.
+Para trocar de arquivo, use ,f, ,b ou Ctrl-w h para a árvore.
+
+Fechar esta ajuda: q ou Esc
