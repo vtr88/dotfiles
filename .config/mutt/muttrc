@@ -3,10 +3,22 @@ set from = "user@example.invalid"
 set use_from = yes
 set envelope_from = yes
 
-set folder = "/home/soth/Mail/contato"
+set folder = "~/Mail/contato"
 set spoolfile = "+Inbox"
 
-set mail_check = 60
+mailboxes \
+    +Inbox \
+    +Drafts \
+    +Sent \
+    +Junk \
+    +Trash
+
+set mail_check = 30
+set mail_check_stats = yes
+
+bind index,pager \Ck sidebar-prev
+bind index,pager \Cj sidebar-next
+bind index,pager \Co sidebar-open
 
 ###############
 # Pager settings
@@ -18,6 +30,7 @@ unset markers
 #bind index G imap-fetch-mail
 #macro index G "mbsync -a\n"
 macro index,pager G "!mbsync -c /home/soth/.config/mutt/.mbsyncrc contato\n" "Sync mail"
+macro pager \cy "<pipe-message>xclip -selection clipboard<enter>" "Copy message to clipboard"
 
 set pgp_use_gpg_agent = yes
 set pgp_replyencrypt = yes
@@ -41,14 +54,15 @@ set mailcap_path = "/home/soth/.config/mutt/.mailcap"
 # Index settings
 #
 set quit = ask-yes
-set sort = reverse-threads
+set sort = reverse-date
 set sort_aux = date-received
+set index_format = "%4C %Z %{%b %d} %-22.22L %s"
 #set signature = ~/.sig
 
 ###############
 # Message composition settings
 #
-set editor = "nvim"
+set editor="/usr/local/bin/nvim"
 set mime_type_query_command = "xdg-mime query filetype"
 
 # msmtp is a solid SMTP client.
@@ -67,39 +81,31 @@ set record = '+Sent'
 # Invoke via ctrl-t in an address prompt
 set query_command = "/usr/bin/lbdbq"
 
-color attachment  color109 default
+# Gruvwood (st): olive selection, warm sidebar, cream text.
+color attachment  color142 default
 color bold        color229 default
 color error       color167 default
 color hdrdefault  color246 default
-color indicator   color223 color237
+color indicator   color0 color2
 color markers     color243 default
-#color normal      color223 default
-color normal      default default
+color normal      color223 default
+color prompt      color214 default
 color quoted      color250 default
 color quoted1     color108 default
 color quoted2     color250 default
 color quoted3     color108 default
 color quoted4     color250 default
 color quoted5     color108 default
-color search      default color208
+color search      color234 color108
 color signature   color108 default
-#color status      color141 color236
-color status      color141 default
+color status      color214 default
 color tilde       color243 default
 color tree        color142 default
-color underline   color223 color239
+color underline   color142 color239
 
-color sidebar_divider    color250 default
+color sidebar_indicator  color228 color8
+color sidebar_divider    color8 default
 color sidebar_new        color142 default
-
-#color index color142 default ~N
-#color index color108 default ~O
-#color index color109 default ~P
-#color index color214 default ~F
-#color index color175 default ~Q
-#color index color167 default ~=
-#color index default color223 ~T
-#color index default color167 ~D
 
 color index color142 default ~N
 color index color108 default ~O
@@ -107,19 +113,13 @@ color index color109 default ~P
 color index color214 default ~F
 color index color175 default ~Q
 color index color167 default ~=
-color index default default ~T
-color index default default ~D
+color index color234 color108 ~T
+color index color234 color167 ~D
 
-#color header color214 default "^(To:|From:)"
-#color header color142 default "^Subject:"
-#color header color108 default "^X-Spam-Status:"
-#color header color108 default "^Received:"
-
-color header color214 default "^(To:|From:)"
+color header color108 default "^(To:|From:)"
 color header color142 default "^Subject:"
 color header color108 default "^X-Spam-Status:"
 color header color108 default "^Received:"
-
 
 color body color142 default "[a-z]{3,255}://[[:graph:]]*"
 color body color142 default "([-[:alnum:]]+\\.)+([0-9]{1,3}|[-[:alpha:]]+)/[[:graph:]]*"
@@ -152,24 +152,15 @@ color body color167 default "^Verification [^s][^[:space:]]*$"
 
 color compose header            color223 default
 color compose security_encrypt  color175 default
-color compose security_sign     color109 default
+color compose security_sign     color142 default
 color compose security_both     color142 default
 color compose security_none     color208 default
 
 macro index,pager \cb "<pipe-message> urlscan --run-safe '/usr/bin/setsid -f /usr/bin/firefox-esr --new-tab {}'<Enter>" "open message URLs in Firefox"
 macro attach,compose \cb "<pipe-entry> urlscan --run-safe '/usr/bin/setsid -f /usr/bin/firefox-esr --new-tab {}'<Enter>" "open entry URLs in Firefox"
 
-#source ~/.config/mutt/gruvbox/colors-gruvbox-shuber.muttrc
-
-#set sidebar_visible = yes
-#set sidebar_width = 20
-#set sidebar_short_path = yes
-#set sidebar_next_new_wrap = yes
-#set mail_check_stats
-#set sidebar_format = '%D%?F? [%F]?%* %?N?%N/? %?S?%S?'
-#bind index,pager \Ck sidebar-prev
-#bind index,pager \Cj sidebar-next
-#bind index,pager \Co sidebar-open
-#bind index,pager \Cp sidebar-prev-new
-#bind index,pager \Cn sidebar-next-new
-#bind index,pager B sidebar-toggle-visible
+# Sidebar
+set sidebar_visible = yes
+set sidebar_width = 20
+set sidebar_short_path = yes
+set sidebar_format = "%B%?F? [%F]?%* %?N?%N/?%S"
