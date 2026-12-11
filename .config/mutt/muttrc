@@ -34,7 +34,7 @@ macro pager \cy "<pipe-message>xclip -selection clipboard<enter>" "Copy message 
 
 set pgp_use_gpg_agent = yes
 set pgp_replyencrypt = yes
-set pgp_autosign     = yes
+set pgp_autosign     = no
 set pgp_sign_as      = 0F0EAB753965CA662AF5A307A999FC79A54C8A4A
 
 # Prefer plain text to html.
